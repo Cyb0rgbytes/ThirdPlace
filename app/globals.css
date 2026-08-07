@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  THE THIRD PLACE — DESIGN SYSTEM
+ *  Dark editorial + neon accent, derived from the café's own signage:
+ *  a multicolour neon sign on a white wall, bookshelves in burnt orange,
+ *  dusty blue and mustard, warm string lights at dusk.
+ *
+ *  Contrast ratios in the comments below were COMPUTED against --color-ink
+ *  (#0A0A0B), not estimated. Respect them.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ── Canvas ──────────────────────────────────────────────────────────── */
+  --color-ink: #0a0a0b; /* page canvas, near-black with a hair of blue */
+  --color-ink-soft: #121214; /* raised surfaces, cards */
+  --color-ink-line: #1f1f23; /* hairlines, dividers */
+
+  /* ── Ink on dark ─────────────────────────────────────────────────────── */
+  --color-cream: #f4ede4; /* 17.0:1  AAA — display headlines */
+  --color-cream-dim: #b9b0a5; /*  9.3:1  AAA — body copy */
+  --color-cream-faint: #8a8378; /*  5.3:1  AA  — meta, eyebrows.
+                                   *  NOT #6E685F: that is 3.6:1 and fails AA
+                                   *  at the 11px eyebrow size. */
+
+  /* ── Brand ───────────────────────────────────────────────────────────── */
+  --color-neon: #ea644a; /*  6.1:1 — sampled from the logo's own orange
+                          *  (rgb(234,100,74)), not eyeballed. Passes AA, but
+                          *  the glow erodes that margin, so prefer it on
+                          *  LARGE DISPLAY TYPE. */
+  --color-neon-bright: #ff6b4f; /*  7.0:1  AAA — hover, focus rings */
+  --color-amber: #f2a33c; /*  9.5:1  AAA — small warm accents, string lights */
+  --color-dusty: #7a93a8; /*  6.2:1  AA  — the interior's dusty blue */
+  --color-mustard: #c9962f; /*  7.4:1  AAA — sparingly */
+
+  /* ── Fonts (next/font vars are wired in @theme inline below) ─────────── */
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  /* ── Fluid type scale ────────────────────────────────────────────────── */
+  --text-eyebrow: 0.6875rem; /* 11px, tracked +0.24em, uppercase */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem; /* 17px — generous, editorial */
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.1rem + 1.6vw, 2.125rem);
+  --text-2xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  --text-3xl: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  --text-display: clamp(3rem, 1.2rem + 9vw, 9rem); /* hero wordmark */
+
+  --leading-display: 0.92;
+  --leading-tight: 1.1;
+  --leading-body: 1.65;
+
+  /* ── Easing ──────────────────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1); /* default reveal */
+  --ease-in-out-q: cubic-bezier(0.65, 0, 0.35, 1); /* draw-on, pins */
+
+  /* ── Rhythm ──────────────────────────────────────────────────────────── */
+  --radius-card: 2px; /* editorial = near-square. Resist rounding. */
+  --radius-pill: 999px; /* tags and chips only */
+  --spacing-section: clamp(6rem, 12vh, 11rem);
+
+  /* ── Glow ────────────────────────────────────────────────────────────── */
+  --shadow-neon:
+    0 0 8px color-mix(in oklab, var(--color-neon) 80%, transparent),
+    0 0 24px color-mix(in oklab, var(--color-neon) 45%, transparent),
+    0 0 64px color-mix(in oklab, var(--color-neon) 20%, transparent);
+  --shadow-neon-soft: 0 0 12px
+    color-mix(in oklab, var(--color-neon) 35%, transparent);
+  --shadow-lift: 0 24px 60px -20px rgb(0 0 0 / 0.8);
+
+  /* ── Animation utilities (--animate-* generates real classes in v4) ──── */
+  --animate-neon-flicker: neon-flicker 1.5s var(--ease-in-out-q) both;
+  --animate-glow-pulse: glow-pulse 4.5s ease-in-out infinite;
+  --animate-steam: steam-rise 5s ease-out infinite;
+  --animate-ken-burns: ken-burns 28s ease-in-out infinite alternate;
+  --animate-ping-ring: ping-ring 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-cue-travel: cue-travel 2.4s var(--ease-in-out-q) infinite;
+
+  /* Four stutter steps, then settle — a gas tube striking, not a fade. */
+  @keyframes neon-flicker {
+    0% {
+      opacity: 0;
+      text-shadow: none;
+    }
+    8% {
+      opacity: 0.85;
+      text-shadow: var(--shadow-neon-soft);
+    }
+    12% {
+      opacity: 0.15;
+      text-shadow: none;
+    }
+    22% {
+      opacity: 0.95;
+      text-shadow: var(--shadow-neon);
+    }
+    26% {
+      opacity: 0.3;
+      text-shadow: none;
+    }
+    34% {
+      opacity: 1;
+      text-shadow: var(--shadow-neon);
+    }
+    38% {
+      opacity: 0.6;
+      text-shadow: var(--shadow-neon-soft);
+    }
+    100% {
+      opacity: 1;
+      text-shadow: var(--shadow-neon);
+    }
+  }
+
+  @keyframes glow-pulse {
+    0%,
+    100% {
+      filter: drop-shadow(
+        0 0 6px color-mix(in oklab, var(--color-neon) 55%, transparent)
+      );
+    }
+    50% {
+      filter: drop-shadow(
+        0 0 22px color-mix(in oklab, var(--color-neon) 85%, transparent)
+      );
+    }
+  }
+
+  @keyframes steam-rise {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scaleX(1);
+    }
+    18% {
+      opacity: 0.5;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-64px) translateX(6px) scaleX(1.5);
+    }
+  }
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.04) translate3d(0, 0, 0);
+    }
+    to {
+      transform: scale(1.13) translate3d(-1.5%, -1%, 0);
+    }
+  }
+
+  @keyframes ping-ring {
+    0% {
+      transform: scale(0.4);
+      opacity: 0.9;
+    }
+    80%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  @keyframes cue-travel {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(44px);
+      opacity: 0;
+    }
+  }
+}
+
+/* next/font CSS variables MUST come through @theme inline, or the var()
+ * chain breaks inside nested / @media contexts. */
+@theme inline {
+  --font-display: var(--font-playfair);
+  --font-sans: var(--font-inter);
+  --font-arabic: var(--font-plex-arabic);
+}
+
+@layer base {
+  /* Lenis owns scroll. Do NOT add scroll-behavior: smooth here, and do not
+   * put data-scroll-behavior="smooth" on <html>. */
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream-dim);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    color: var(--color-cream);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  :where(a, button, [tabindex], summary):focus-visible {
+    outline: 2px solid var(--color-neon-bright);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-neon);
+    color: var(--color-ink);
+  }
+
+  /* Anchor offset for the sticky header. */
+  :target {
+    scroll-margin-top: 6rem;
+  }
+
+  /* Arabic needs air, and letter-spacing breaks its cursive joins.
+   * The !important is a real guard: this design is tracking-heavy and a
+   * leaked utility class would mangle the script. */
+  [lang="ar"] {
+    font-family: var(--font-arabic);
+    line-height: 1.85;
+    letter-spacing: normal !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ── Variants ──────────────────────────────────────────────────────────── */
+
+/* Hover affordances gated on a real pointer, so touch devices never get a
+ * state they cannot reach. Usage: `pointer-fine:block`. */
+@custom-variant pointer-fine (@media (pointer: fine));
+
+/* ── Utilities ─────────────────────────────────────────────────────────── */
+
+@utility text-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@utility neon-glow {
+  text-shadow: var(--shadow-neon);
+}
+
+/* Film grain — sold as texture, but it also does real work masking the
+ * softness of the low-resolution hero photograph. */
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* The scrim that makes text legible over photography. The hero photo has
+ * neon and string lights in it, so contrast is guaranteed nowhere without
+ * this. */
+@utility photo-scrim {
+  background: linear-gradient(
+    to top,
+    var(--color-ink) 0%,
+    color-mix(in oklab, var(--color-ink) 92%, transparent) 30%,
+    color-mix(in oklab, var(--color-ink) 62%, transparent) 62%,
+    color-mix(in oklab, var(--color-ink) 42%, transparent) 100%
+  );
+}
+
+/* A second, centred wash. The hero photograph contains the café's own neon sign
+ * in its lower left, which competes directly with the headline; this darkens the
+ * middle and edges so the typography wins without flattening the whole frame. */
+@utility photo-vignette {
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% 45%,
+      color-mix(in oklab, var(--color-ink) 55%, transparent) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 120% 90% at 50% 50%,
+      transparent 40%,
+      color-mix(in oklab, var(--color-ink) 78%, transparent) 100%
+    );
+}
+
+@utility hairline {
+  height: 1px;
+  background: var(--color-ink-line);
+}
